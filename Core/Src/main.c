@@ -27,10 +27,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "delay.h"
-#include "MagneticSensor.h"
-#include "mpu6050.h"
-#include "FOC.h"
-#include "lqr_ctrl.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -73,7 +70,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
+  // static volatile uint32_t num = 0;
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -101,6 +98,7 @@ int main(void)
   MX_I2C2_Init();
   MX_TIM2_Init();
   MX_USART2_UART_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
   /* SysTick 提到最高优先级：TIM2 中断里 HAL I2C 的超时判断依赖 HAL_GetTick */
   HAL_NVIC_SetPriority(SysTick_IRQn, 0, 0);
@@ -130,6 +128,9 @@ int main(void)
 
   /* 标定结束后再开 2ms 速度环中断（TIM2: 72MHz/72/2000 = 500Hz） */
   HAL_TIM_Base_Start_IT(&htim2);
+  esp8266_start();
+
+  sts3032_Init_pose();
 
   uint32_t t_slow = HAL_GetTick();
   /* USER CODE END 2 */
@@ -138,6 +139,7 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -145,7 +147,10 @@ int main(void)
 
     /* 5ms：姿态解算 → LQR → 下发速度目标 */
     if ((uint32_t)(now - t_slow) >= 5u) {
+      // num++;
       t_slow = now;
+      esp8266_receive(); 
+      sts3032_mod_Control();
       MPU6050_Update();
       LQR_Update();
     }
@@ -193,15 +198,7 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
-/* printf 重定向到 USART2（PA2，115200）。阻塞发送，仅允许在非中断上下文
- * 调用（如初始化/标定打印）；TIM2 里的编码器遥测走 HAL_UART_Transmit_IT，
- * 不经过这里。 */
-int __io_putchar(int ch)
-{
-  uint8_t c = (uint8_t)ch;
-  HAL_UART_Transmit(&huart2, &c, 1, HAL_MAX_DELAY);
-  return ch;
-}
+
 /* USER CODE END 4 */
 
 /**

@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(timeout 40 arm-none-eabi-gdb -q -n -batch -ex 'set pagination off' -ex 'target remote :3333' -ex 'monitor reset halt' -ex 'watch *\\(\\(unsigned int*\\)0x40004404\\)' -ex continue -ex 'printf \"\\\\n== watchpoint 命中：完整调用栈 ==\\\\n\"' -ex bt -ex 'printf \"\\\\n== 命中时 PC 反汇编 ==\\\\n\"' -ex 'x/4i $pc' -ex 'printf \"\\\\n== USART2 DR ==\\\\n\"' -ex 'x/1xw 0x40004404' build/Debug/FOCtest.elf)",
+      "Bash(cmake --build build/Debug -j4)",
+      "Bash(openocd --version)",
+      "Bash(arm-none-eabi-gdb --version)",
+      "Bash(arm-none-eabi-gdb -q -batch -ex \"show version\")",
+      "Bash(echo \"=== st-util / 其他烧录工具 ===\"; which st-util st-flash JLinkExe 2>&1; echo \"=== udev 规则 ===\"; ls /etc/udev/rules.d/ 2>/dev/null | grep -i -E \"stlink|jlink|arm\"; echo \"=== ST-Link 设备 ===\"; lsusb 2>/dev/null | grep -i -E \"st.?link|0483\")",
+      "Read(//etc/udev/rules.d/**)",
+      "Bash(arm-none-eabi-gdb -q -batch build/Debug/FOCtest.elf -ex \"info functions FOC\" -ex \"info address main\")",
+      "Read(//usr/share/**)",
+      "Read(//usr/**)",
+      "Bash(arm-none-eabi-gdb -q -batch -ex \"show data-directory\")",
+      "Read(//usr/share/gdb/python/gdb/**)",
+      "Bash(gdb --version)",
+      "Bash(arm-none-eabi-gcc --version)",
+      "Bash(pacman -Qo /usr/bin/arm-none-eabi-gcc /usr/bin/arm-none-eabi-gdb)",
+      "Bash(pacman -Qs arm-none-eabi-gdb)",
+      "Bash(pacman -Qo /usr/share/gdb)",
+      "Bash(pacman -Ql gdb-common)",
+      "Bash(pacman -Ql arm-none-eabi-gdb)",
+      "Bash(arm-none-eabi-gdb -q -batch --data-directory=/usr/share/gdb -ex \"show version\")",
+      "Read(//tmp/**)",
+      "Bash(pacman -Qi gdb-common)",
+      "Bash(gdb -q -batch -ex \"show version\")",
+      "Bash(pacman -Si gdb-common)",
+      "Read(//var/cache/pacman/pkg/**)",
+      "Bash(arm-none-eabi-gdb -q -batch -ex \"python import sys; print\\(sys.version\\)\")",
+      "Bash(gdb -q -batch build/Debug/FOCtest.elf -ex \"info address main\" -ex \"print sizeof\\(float\\)\")",
+      "Bash(arm-none-eabi-gdb -q -batch build/Debug/FOCtest.elf -ex \"break main\" -ex \"info breakpoints\")"
+    ]
+  }
+}

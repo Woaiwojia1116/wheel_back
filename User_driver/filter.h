@@ -1,7 +1,7 @@
 #ifndef __FILTER_H
 #define __FILTER_H
 
-#include "main.h"
+#include <stdint.h>
 
 /* 实例化一阶低通：状态放在滤波器对象里，多个通道（如左右电机）
  * 各用各的实例，互不串扰。原 LowPssFilter 用函数内 static，

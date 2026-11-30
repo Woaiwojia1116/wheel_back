@@ -270,77 +270,9 @@ float Motor_GetDisplacement(const Motor_t *m)
  * 会直接占满控制周期。这里只用整数定点格式化，然后交给
  * HAL_UART_Transmit_IT 在串口中断里后台搬运；上一帧没发完就丢弃本帧。 */
 #define FOC_TELE_DIV       20u    /* 每 20 个控制周期发一帧（TIM2 1kHz → 50Hz） */
-#define FOC_TELE_BUF_SIZE  48u
 
-static char     s_tele_buf[FOC_TELE_BUF_SIZE];
 static uint16_t s_tele_cnt;
 
-/* 无符号整数转字符串，返回写入长度 */
-static int tele_put_uint(char *p, uint32_t v)
-{
-    char tmp[10];
-    int n = 0;
-    int len = 0;
-
-    do {
-        tmp[n++] = (char)('0' + (v % 10u));
-        v /= 10u;
-    } while (v != 0u);
-
-    while (n > 0) {
-        p[len++] = tmp[--n];
-    }
-    return len;
-}
-
-/* 浮点转定点字符串（四舍五入），避免在中断里走 newlib 的浮点 printf */
-static int tele_put_fixed(char *p, float v, uint8_t decimals)
-{
-    static const int32_t scale_tab[4] = { 1, 10, 100, 1000 };
-    int32_t scale = scale_tab[decimals];
-    int32_t x = (int32_t)(v * (float)scale
-                          + ((v >= 0.0f) ? 0.5f : -0.5f));
-    int len = 0;
-
-    if (x < 0) {
-        p[len++] = '-';
-        x = -x;
-    }
-
-    len += tele_put_uint(&p[len], (uint32_t)x / (uint32_t)scale);
-
-    if (decimals != 0u) {
-        uint32_t frac = (uint32_t)x % (uint32_t)scale;
-
-        p[len++] = '.';
-        for (int32_t div = scale / 10; div > 0; div /= 10) {
-            p[len++] = (char)('0' + (frac / (uint32_t)div) % 10u);
-        }
-    }
-    return len;
-}
-
-static void FOC_Telemetry_Send(void)
-{
-    /* 串口还在发上一帧：丢弃本帧，绝不阻塞控制中断 */
-    if (huart2.gState != HAL_UART_STATE_READY) {
-        return;
-    }
-
- 
-        int len = 0;
-
-        len += tele_put_fixed(&s_tele_buf[len], motor_left.target, 3);
-        s_tele_buf[len++] = ',';
-        len += tele_put_fixed(&s_tele_buf[len], motor_left.tel_speed, 2);
-        s_tele_buf[len++] = ',';
-        len += tele_put_fixed(&s_tele_buf[len], motor_left.tel_u, 3);
-        s_tele_buf[len++] = ',';
-        len += tele_put_fixed(&s_tele_buf[len], motor_left.tel_err, 2);
-        s_tele_buf[len++] = '\r';
-        s_tele_buf[len++] = '\n';     
-        HAL_UART_Transmit_IT(&huart2, (uint8_t *)s_tele_buf, (uint16_t)len);   
-}
 
 /* ========================== TIM2 2ms 速度环 ========================== */
 /* TIM2 更新中断：两个电机串行跑速度环，并按分频输出编码器遥测 */
@@ -352,9 +284,6 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 
         if (++s_tele_cnt >= FOC_TELE_DIV) {
             s_tele_cnt = 0;
-            // FOC_Telemetry_Send();
-            // printf("%f\r\n",lqr_get_u());
-            // printf("%f %f\r\n",motor_right.target,motor_right.tel_speed);
         }
     }
 }

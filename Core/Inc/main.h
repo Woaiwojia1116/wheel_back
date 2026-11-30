@@ -31,7 +31,15 @@ extern "C" {
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "delay.h"
+#include "esp8266.h"
+#include "filter.h"
+#include "foc_utils.h"
+#include "MagneticSensor.h"
+#include "mpu6050.h"
+#include "sts3032.h"
+#include "FOC.h"
+#include "lqr_ctrl.h"
 /* USER CODE END Includes */
 
 /* Exported types ------------------------------------------------------------*/

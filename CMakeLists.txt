@@ -48,10 +48,12 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/BSP/IIC.c
 
     ${CMAKE_CURRENT_SOURCE_DIR}/User_driver/delay.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/User_driver/esp8266.c
     ${CMAKE_CURRENT_SOURCE_DIR}/User_driver/filter.c
     ${CMAKE_CURRENT_SOURCE_DIR}/User_driver/foc_utils.c
     ${CMAKE_CURRENT_SOURCE_DIR}/User_driver/MagneticSensor.c
     ${CMAKE_CURRENT_SOURCE_DIR}/User_driver/mpu6050.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/User_driver/sts3032.c
 
     ${CMAKE_CURRENT_SOURCE_DIR}/User_app/FOC.c
     ${CMAKE_CURRENT_SOURCE_DIR}/User_app/lqr_ctrl.c
